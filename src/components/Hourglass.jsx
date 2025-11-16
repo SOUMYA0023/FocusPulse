@@ -1,34 +1,15 @@
-import React, { useRef, useMemo } from 'react';
+import React, { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { useTimer } from '../context/TimerContext';
-import * as THREE from 'three';
 
 const Hourglass = () => {
   const { timeLeft, isActive, mode } = useTimer();
   const topSandRef = useRef();
   const bottomSandRef = useRef();
-  const sandParticlesRef = useRef();
   
   // Calculate sand position based on time
   const totalSeconds = mode === 'focus' ? 25 * 60 : 5 * 60;
   const progress = 1 - (timeLeft / totalSeconds);
-  
-  // Create sand particles
-  const sandParticles = useMemo(() => {
-    const particles = [];
-    const particleCount = 100;
-    
-    for (let i = 0; i < particleCount; i++) {
-      const position = new THREE.Vector3(
-        (Math.random() - 0.5) * 0.5,
-        Math.random() * 2 - 1,
-        (Math.random() - 0.5) * 0.5
-      );
-      particles.push(position);
-    }
-    
-    return particles;
-  }, []);
   
   // Animate sand flow
   useFrame(() => {
@@ -92,18 +73,6 @@ const Hourglass = () => {
           roughness={0.5}
         />
       </mesh>
-      
-      {/* Sand Particles (flowing effect) */}
-      {isActive && (
-        <instancedMesh ref={sandParticlesRef} args={[null, null, sandParticles.length]}>
-          <sphereGeometry args={[0.02, 8, 8]} />
-          <meshPhysicalMaterial 
-            color={mode === 'focus' ? "#ef4444" : "#10b981"} 
-            transparent 
-            opacity={0.9}
-          />
-        </instancedMesh>
-      )}
     </group>
   );
 };
